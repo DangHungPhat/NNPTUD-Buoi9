@@ -12,8 +12,6 @@ let mongoose = require('mongoose')
 
 /* GET home page. */
 router.post('/register', RegisterValidator, handleResultValidator, async function (req, res, next) {
-    let session = await mongoose.startSession();
-    session.startTransaction()
     try {
         let newUser = userController.CreateAnUser(
             req.body.username,
@@ -21,20 +19,17 @@ router.post('/register', RegisterValidator, handleResultValidator, async functio
             req.body.email,
             "69aa8360450df994c1ce6c4c"
         );
-        await newUser.save({ session })
+        await newUser.save();
         let newCart = new cartSchema({
             user: newUser._id
         })
-        await newCart.save({ session });
-        await newCart.populate('user')
-        await session.commitTransaction()
-        await session.endSession()
+        await newCart.save();
+        await newCart.populate('user');
+        
         res.send({
             message: "dang ki thanh cong"
         })
     } catch (error) {
-        await session.abortTransaction()
-        await session.endSession()
         res.status(404).send({
             message: error.message
         })
